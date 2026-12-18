@@ -331,13 +331,41 @@ class MainActivity : Activity() {
     }
 
     private fun chooseImages() {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = "image/*"
-            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        val candidates = listOf(
+            Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "image/*"
+                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+            },
+            Intent(Intent.ACTION_GET_CONTENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "image/*"
+                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            },
+            Intent(Intent.ACTION_PICK).apply {
+                setDataAndType(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "image/*")
+                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        )
+        var lastError: Exception? = null
+        for (intent in candidates) {
+            try {
+                startActivityForResult(intent, 4102)
+                return
+            } catch (error: android.content.ActivityNotFoundException) {
+                lastError = error
+            } catch (error: SecurityException) {
+                lastError = error
+            }
         }
-        startActivityForResult(intent, 4102)
+        AlertDialog.Builder(this)
+            .setTitle("انتخاب‌گر عکس در دسترس نیست")
+            .setMessage("تلویزیون هیچ ابزار سازگاری برای بازکردن عکس‌ها معرفی نکرده است. یک فایل‌منیجر یا گالری سازگار نصب کن؛ بعد دوباره «افزودن عکس» را بزن.")
+            .setPositiveButton("متوجه شدم", null)
+            .show()
     }
 
     @Deprecated("Handled for compatibility with Android TV document providers")
@@ -351,8 +379,31 @@ class MainActivity : Activity() {
         if (selected.isEmpty()) data.data?.let { selected.add(it) }
         val existing = readImageUris().toMutableList()
         selected.forEach { uri ->
-            runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            if (!existing.contains(uri.toString())) existing.add(uri.toString())
+            val savedUri = runCatching {
+                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                uri
+            }.getOrElse {
+                runCatching {
+                    val target = java.io.File(filesDir, "photo_${System.currentTimeMillis()}_${existing.size}.img")
+                    contentResolver.openInputStream(uri)?.use { input ->
+                        java.io.FileOutputStream(target).use { output ->
+                            val buffer = ByteArray(8192)
+                            var total = 0L
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                total += count
+                                if (total > 25L * 1024L * 1024L) throw java.io.IOException("Image exceeds 25 MB")
+                                output.write(buffer, 0, count)
+                            }
+                        }
+                    } ?: throw java.io.IOException("Unable to read selected image")
+                    Uri.fromFile(target)
+                }.getOrNull()
+            }
+            if (savedUri != null && !existing.contains(savedUri.toString())) {
+                existing.add(savedUri.toString())
+            }
         }
         saveImageUris(existing.take(imageLimit))
         if (existing.size > imageLimit) toast("حداکثر " + imageLimit + " تصویر نگه‌داری می‌شود.")
