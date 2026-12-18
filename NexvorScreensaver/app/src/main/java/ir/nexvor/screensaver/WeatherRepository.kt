@@ -69,7 +69,7 @@ object WeatherRepository {
                 null
             }
             mainHandler.post {
-                callback(result ?: cached?.takeIf { cachedCity == city })
+                callback(result ?: if (forceRefresh) null else cached?.takeIf { cachedCity == city })
             }
         }
     }
