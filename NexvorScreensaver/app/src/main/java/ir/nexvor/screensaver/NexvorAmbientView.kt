@@ -72,7 +72,6 @@ class NexvorAmbientView(context: Context) : View(context) {
 
     override fun onDetachedFromWindow() {
         removeCallbacks(tick)
-        imageExecutor.shutdownNow()
         super.onDetachedFromWindow()
     }
 
@@ -215,8 +214,12 @@ class NexvorAmbientView(context: Context) : View(context) {
         if (prefs.getBoolean("show_clock", true)) {
             val clock = clockFormat.format(Date(now))
             paint.color = Color.WHITE
-            paint.textSize = h * 0.185f
-            paint.typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+            paint.textSize = h * 0.185f * (prefs.getInt("clock_scale", 100).coerceIn(75, 125) / 100f)
+            paint.typeface = when (prefs.getInt("clock_style", 0)) {
+                1 -> Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                2 -> Typeface.create("sans-serif-condensed", Typeface.NORMAL)
+                else -> Typeface.create("sans-serif-light", Typeface.NORMAL)
+            }
             paint.textAlign = Paint.Align.LEFT
             paint.setShadowLayer(26f, 0f, 6f, Color.argb(120, Color.red(accent), Color.green(accent), Color.blue(accent)))
             canvas.drawText(clock, w * 0.07f + dx, h * 0.49f + dy, paint)
@@ -340,14 +343,23 @@ class NexvorAmbientView(context: Context) : View(context) {
         canvas.drawText(weather?.temperature ?: if (weatherLoading) "…" else "--", right - 24f, top + h * 0.205f, paint)
         paint.clearShadowLayer()
 
-        val condition = weather?.description ?: if (weatherLoading) "در حال دریافت اطلاعات" else "اطلاعات در دسترس نیست"
+        val condition = weather?.description ?: if (weatherLoading) "در حال دریافت اطلاعات" else
+            (prefs.getString("weather_error", null) ?: "اطلاعات در دسترس نیست").take(34)
         drawRtl(canvas, condition, right - 24f, top + h * 0.245f, right - left - 48f,
             h * 0.022f, Color.rgb(226, 229, 244))
         weather?.humidity?.takeIf { it.isNotBlank() }?.let {
             drawRtl(canvas, "رطوبت " + it + "٪", right - 24f, top + h * 0.305f,
                 right - left - 48f, h * 0.021f, Color.rgb(168, 179, 205))
         }
-        drawRtl(canvas, "به‌روزرسانی خودکار", right - 24f, bottom - h * 0.048f,
+        weather?.feelsLike?.takeIf { it.isNotBlank() }?.let {
+            drawRtl(canvas, "دمای احساسی " + it + "°", right - 24f, top + h * 0.355f,
+                right - left - 48f, h * 0.019f, Color.rgb(168, 179, 205))
+        }
+        weather?.windSpeed?.takeIf { it.isNotBlank() }?.let {
+            drawRtl(canvas, "سرعت باد " + it, right - 24f, top + h * 0.395f,
+                right - left - 48f, h * 0.019f, Color.rgb(168, 179, 205))
+        }
+        drawRtl(canvas, "داده از رونماهوا", right - 24f, bottom - h * 0.048f,
             right - left - 48f, h * 0.016f, Color.argb(150, 210, 215, 235))
     }
 
