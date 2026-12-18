@@ -35,7 +35,7 @@ class MainActivity : Activity() {
             setPadding(36, 28, 36, 48)
         }
         val contentWidth = (resources.displayMetrics.widthPixels * 0.76f).toInt().coerceAtLeast(520)
-        root.layoutParams = ScrollView.LayoutParams(contentWidth, ScrollView.LayoutParams.WRAP_CONTENT)
+        root.layoutParams = android.widget.FrameLayout.LayoutParams(contentWidth, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT)
 
         root.addView(label("N E X V O R", 34f, 0xFFBDA5FF.toInt()))
         root.addView(label("AMBIENT DISPLAY  /  ANDROID TV", 12f, 0xFF7F89A8.toInt()))
