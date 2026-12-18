@@ -218,7 +218,7 @@ class NexvorAmbientView(context: Context) : View(context) {
             paint.textSize = h * 0.185f
             paint.typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
             paint.textAlign = Paint.Align.LEFT
-            paint.setShadowLayer(26f, 0f, 6f, Color.argb(120, accent))
+            paint.setShadowLayer(26f, 0f, 6f, Color.argb(120, Color.red(accent), Color.green(accent), Color.blue(accent)))
             canvas.drawText(clock, w * 0.07f + dx, h * 0.49f + dy, paint)
             paint.clearShadowLayer()
         }
@@ -336,7 +336,7 @@ class NexvorAmbientView(context: Context) : View(context) {
         paint.typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
         paint.color = Color.WHITE
         paint.textSize = h * 0.082f
-        paint.setShadowLayer(14f, 0f, 0f, Color.argb(100, accent))
+        paint.setShadowLayer(14f, 0f, 0f, Color.argb(100, Color.red(accent), Color.green(accent), Color.blue(accent)))
         canvas.drawText(weather?.temperature ?: if (weatherLoading) "…" else "--", right - 24f, top + h * 0.205f, paint)
         paint.clearShadowLayer()
 
