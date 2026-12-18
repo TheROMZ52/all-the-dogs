@@ -81,12 +81,10 @@ class MainActivity : Activity() {
         brand.addView(label("ظاهر تلویزیونت را با عکس‌ها، ساعت و حال‌وهوای دلخواهت بساز.", 14f, 0xFFB7C0D8.toInt()))
         hero.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
 
-        val heroMark = TextView(this).apply {
-            text = "✦"
-            textSize = 54f
-            gravity = Gravity.CENTER
-            setTextColor(0xFFCAB8FF.toInt())
-            setShadowLayer(dp(22).toFloat(), 0f, 0f, 0xFF9B7CFF.toInt())
+        val heroMark = android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.nexvor_logo)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            contentDescription = "Nexvor"
         }
         hero.addView(heroMark, LinearLayout.LayoutParams(dp(110), dp(110)))
         root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
@@ -331,41 +329,7 @@ class MainActivity : Activity() {
     }
 
     private fun chooseImages() {
-        val candidates = listOf(
-            Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                addCategory(Intent.CATEGORY_OPENABLE)
-                type = "image/*"
-                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
-            },
-            Intent(Intent.ACTION_GET_CONTENT).apply {
-                addCategory(Intent.CATEGORY_OPENABLE)
-                type = "image/*"
-                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            },
-            Intent(Intent.ACTION_PICK).apply {
-                setDataAndType(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "image/*")
-                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-        )
-        var lastError: Exception? = null
-        for (intent in candidates) {
-            try {
-                startActivityForResult(intent, 4102)
-                return
-            } catch (error: android.content.ActivityNotFoundException) {
-                lastError = error
-            } catch (error: SecurityException) {
-                lastError = error
-            }
-        }
-        AlertDialog.Builder(this)
-            .setTitle("انتخاب‌گر عکس در دسترس نیست")
-            .setMessage("تلویزیون هیچ ابزار سازگاری برای بازکردن عکس‌ها معرفی نکرده است. یک فایل‌منیجر یا گالری سازگار نصب کن؛ بعد دوباره «افزودن عکس» را بزن.")
-            .setPositiveButton("متوجه شدم", null)
-            .show()
+        startActivityForResult(Intent(this, GalleryPickerActivity::class.java), 4102)
     }
 
     @Deprecated("Handled for compatibility with Android TV document providers")
