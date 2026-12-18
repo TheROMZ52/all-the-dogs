@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
+import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
@@ -24,149 +25,309 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = 0xFF090D19.toInt()
-        window.navigationBarColor = 0xFF090D19.toInt()
+        window.statusBarColor = 0xFF080B16.toInt()
+        window.navigationBarColor = 0xFF080B16.toInt()
+
+        val contentWidth = (resources.displayMetrics.widthPixels * 0.94f)
+            .toInt().coerceAtMost(dp(1180))
         val scroll = ScrollView(this).apply {
             isFillViewport = true
-            setBackgroundColor(0xFF090D19.toInt())
+            setBackgroundColor(0xFF080B16.toInt())
             isFocusable = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            descendantFocusability = android.view.ViewGroup.FOCUS_AFTER_DESCENDANTS
         }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(28), dp(24), dp(28), dp(40))
+            setPadding(0, dp(22), 0, dp(38))
+            layoutParams = android.widget.FrameLayout.LayoutParams(
+                contentWidth, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            )
         }
-        val contentWidth = (resources.displayMetrics.widthPixels * 0.78f).toInt()
-            .coerceAtMost(dp(1120)).coerceAtLeast(dp(560))
-        root.layoutParams = android.widget.FrameLayout.LayoutParams(
-            contentWidth, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
-            Gravity.TOP or Gravity.CENTER_HORIZONTAL
-        )
+
         val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(26), dp(24), dp(26), dp(22))
-            background = panelBackground(0xFF151B2D.toInt(), 26)
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(28), dp(24), dp(28), dp(24))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xFF252346.toInt(), 0xFF151B31.toInt(), 0xFF101725.toInt())
+            ).apply {
+                cornerRadius = dp(28).toFloat()
+                setStroke(dp(1), 0x665B5A91)
+            }
         }
-        hero.addView(label("NEXVOR", 32f, 0xFFC7B5FF.toInt(), true))
-        hero.addView(label("AMBIENT DISPLAY  •  ANDROID TV", 12f, 0xFF8994B4.toInt()))
-        hero.addView(label("مرکز کنترل اسکرین‌سیور", 25f, 0xFFF5F3FF.toInt(), true))
-        hero.addView(label("تصاویر، ساعت، آب‌وهوا و ظاهر تلویزیون را یک‌جا مدیریت کن.", 14f, 0xFFADB7D0.toInt()))
-        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) })
-        status = label("", 15f, 0xFFE0E6FA.toInt())
-        status.gravity = Gravity.CENTER_VERTICAL
-        status.setPadding(dp(22), dp(18), dp(22), dp(18))
-        status.background = panelBackground(0xFF202941.toInt(), 20)
-        root.addView(status, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+        val brand = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        brand.addView(TextView(this).apply {
+            text = "N E X V O R"
+            textSize = 29f
+            letterSpacing = 0.14f
+            setTextColor(0xFFE0D5FF.toInt())
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        })
+        brand.addView(TextView(this).apply {
+            text = "AMBIENT  /  YOUR SPACE, REIMAGINED"
+            textSize = 11f
+            letterSpacing = 0.12f
+            setTextColor(0xFFA8A9CC.toInt())
+            setPadding(0, dp(4), 0, dp(12))
+        })
+        brand.addView(label("یک نمایشگر آرام، شخصی و زنده", 23f, 0xFFF7F5FF.toInt(), true))
+        brand.addView(label("ظاهر تلویزیونت را با عکس‌ها، ساعت و حال‌وهوای دلخواهت بساز.", 14f, 0xFFB7C0D8.toInt()))
+        hero.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
 
-        section(root, "تصاویر و پس‌زمینه", "عکس‌های حافظه، فلش یا لینک مستقیم")
-        addButton(root, "افزودن تصویر یا آلبوم", "انتخاب چند عکس از حافظه یا USB") { chooseImages() }
-        addButton(root, "تصویر از لینک اینترنتی", "قرار دادن لینک مستقیم فایل تصویر") { editRemoteImage() }
-        addButton(root, "حذف تصاویر انتخاب‌شده", "پاک‌کردن عکس‌های محلی و لینک پس‌زمینه") { clearImages() }
+        val heroMark = TextView(this).apply {
+            text = "✦"
+            textSize = 54f
+            gravity = Gravity.CENTER
+            setTextColor(0xFFCAB8FF.toInt())
+            setShadowLayer(dp(22).toFloat(), 0f, 0f, 0xFF9B7CFF.toInt())
+        }
+        hero.addView(heroMark, LinearLayout.LayoutParams(dp(110), dp(110)))
+        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
 
-        section(root, "ظاهر و تایپوگرافی", "اسکرین‌سیور را مطابق سلیقه‌ات تنظیم کن")
-        addButton(root, "انتخاب تم و رنگ‌بندی", "شفق بنفش، نیمه‌شب، غروب و تک‌رنگ") { chooseTheme() }
-        addButton(root, "فونت و اندازه ساعت", "انتخاب سبک نمایش ساعت") { editClockStyle() }
-        addButton(root, "میزان تیرگی پس‌زمینه", "تنظیم خوانایی نوشته‌ها روی تصویر") { editDim() }
-        addButton(root, "اجزای قابل نمایش", "ساعت، تاریخ، آب‌وهوا، نشان و حالت تصادفی") { editDisplayOptions() }
+        status = TextView(this).apply {
+            textSize = 14f
+            setTextColor(0xFFDCE3F7.toInt())
+            gravity = Gravity.CENTER_VERTICAL
+            textDirection = View.TEXT_DIRECTION_RTL
+            setPadding(dp(20), dp(15), dp(20), dp(15))
+            background = panelBackground(0xFF172237.toInt(), 18, 0x554E6592)
+        }
+        root.addView(status, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
 
-        section(root, "اسلایدشو", "زمان‌بندی و نحوه تعویض تصاویر")
-        addButton(root, "سرعت تعویض تصاویر", "از ۱۵ ثانیه تا ۳۰ دقیقه") { chooseInterval() }
-
-        section(root, "آب‌وهوا", "اطلاعات زنده با سرویس رونماهوا")
-        addButton(root, "انتخاب شهر", "نام شهر را فارسی یا انگلیسی وارد کن") { editCity() }
-        addButton(root, "تست و تازه‌سازی آب‌وهوا", "بررسی اتصال و نمایش خطای دقیق در صورت مشکل") { testWeather() }
-
-        section(root, "پیش‌نمایش و تنظیمات تلویزیون", "قبل از فعال‌سازی، نتیجه را ببین")
-        addButton(root, "پیش‌نمایش تمام‌صفحه", "مشاهده ظاهر نهایی اسکرین‌سیور") {
+        val quickActions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val preview = addQuickAction(quickActions, "▶   پیش‌نمایش زنده", "دیدن نتیجه روی تمام صفحه") {
             startActivity(Intent(this, PreviewActivity::class.java))
         }
-        addButton(root, "فعال‌سازی اسکرین‌سیور", "باز کردن تنظیمات Screen saver اندروید") {
+        addQuickAction(quickActions, "◉   فعال‌سازی اسکرین‌سیور", "انتخاب Nexvor در تنظیمات اندروید") {
             runCatching { startActivity(Intent(Settings.ACTION_DREAM_SETTINGS)) }
                 .onFailure { toast("از تنظیمات نمایشگر، بخش Screen saver را باز کن.") }
         }
-        addButton(root, "بازنشانی تنظیمات", "برگرداندن ظاهر و زمان‌بندی به حالت اولیه") { confirmReset() }
-        root.addView(label("NEXVOR  •  BUILT FOR THE BIG SCREEN", 11f, 0xFF68718C.toInt()).apply {
-            setPadding(dp(8), dp(24), dp(8), dp(8))
+        root.addView(quickActions, LinearLayout.LayoutParams(-1, dp(82)).apply {
+            bottomMargin = dp(8)
+        })
+
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+        }
+        val leftColumn = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val rightColumn = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+        val photoCard = sectionCard(leftColumn, "گالری و پس‌زمینه", "عکس‌های خودت را به نمایشگر بیاور")
+        addSettingRow(photoCard, "افزودن عکس یا آلبوم", "انتخاب چند تصویر از حافظه یا فلش", "＋") { chooseImages() }
+        addSettingRow(photoCard, "تصویر از لینک اینترنتی", "استفاده از یک تصویر مستقیم", "↗") { editRemoteImage() }
+        addSettingRow(photoCard, "پاک‌کردن تصاویر", "حذف عکس‌ها و پس‌زمینه اینترنتی", "⌫") { clearImages() }
+
+        val slideCard = sectionCard(leftColumn, "اسلایدشو", "ریتم و حرکت تصاویر را تنظیم کن")
+        addSettingRow(slideCard, "زمان هر تصویر", "از ۱۵ ثانیه تا ۳۰ دقیقه", "◷") { chooseInterval() }
+        addSettingRow(slideCard, "انتقال سینمایی", "مدت محو شدن بین دو تصویر", "✧") { chooseCrossfadeDuration() }
+
+        val lookCard = sectionCard(rightColumn, "استایل و تایپوگرافی", "امضای بصری نمایشگرت را انتخاب کن")
+        addSettingRow(lookCard, "تم و پالت رنگ", "شفق بنفش، نیمه‌شب، غروب و تک‌رنگ", "◈") { chooseTheme() }
+        addSettingRow(lookCard, "فونت ساعت", "نازک، متعادل، فشرده یا گرد", "Aa") { editClockStyle() }
+        addSettingRow(lookCard, "اندازه ساعت", "تنظیم اندازه نوشته روی صفحه", "↕") { editClockSize() }
+        addSettingRow(lookCard, "تیرگی و خوانایی", "تنظیم نور پس‌زمینه تصاویر", "◐") { editDim() }
+
+        val displayCard = sectionCard(rightColumn, "چیدمان نمایشگر", "فقط چیزهایی را نشان بده که لازم داری")
+        addSettingRow(displayCard, "اجزای قابل نمایش", "ساعت، تاریخ، آب‌وهوا، نشان و افکت‌ها", "☷") { editDisplayOptions() }
+
+        val weatherCard = sectionCard(rightColumn, "آب‌وهوا", "رونماهوا با پشتیبان خودکار")
+        addSettingRow(weatherCard, "انتخاب شهر", "نام شهر را فارسی یا انگلیسی وارد کن", "⌖") { editCity() }
+        addSettingRow(weatherCard, "آزمایش و تازه‌سازی", "در صورت قطعی، داده ذخیره‌شده حفظ می‌شود", "↻") { testWeather() }
+
+        val deviceCard = sectionCard(rightColumn, "تلویزیون و برنامه", "آماده‌سازی برای نمایش بزرگ")
+        addSettingRow(deviceCard, "بازنشانی تنظیمات", "حفظ عکس‌ها و بازگرداندن تنظیمات دیگر", "⟲") { confirmReset() }
+
+        val wide = contentWidth >= dp(740)
+        if (wide) {
+            body.addView(leftColumn, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                marginEnd = dp(9)
+            })
+            body.addView(rightColumn, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                marginStart = dp(9)
+            })
+            root.addView(body)
+        } else {
+            root.addView(leftColumn)
+            root.addView(rightColumn)
+        }
+
+        root.addView(label("NEXVOR  •  BUILT FOR THE BIG SCREEN", 11f, 0xFF717D9D.toInt()).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(26), dp(8), dp(8))
         })
         scroll.addView(root)
         setContentView(scroll)
         refreshStatus()
+        preview.requestFocus()
     }
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density + 0.5f).toInt()
 
-    private fun panelBackground(color: Int, radius: Int) = android.graphics.drawable.GradientDrawable().apply {
+    private fun panelBackground(
+        color: Int,
+        radius: Int,
+        stroke: Int = 0x334F5C7D
+    ) = android.graphics.drawable.GradientDrawable().apply {
         setColor(color)
         cornerRadius = dp(radius).toFloat()
-        setStroke(dp(1), 0x334F5C7D)
+        setStroke(dp(1), stroke)
     }
 
-    private fun label(value: String, size: Float, color: Int, medium: Boolean = false) = TextView(this).apply {
+    private fun label(
+        value: String,
+        size: Float,
+        color: Int,
+        medium: Boolean = false
+    ) = TextView(this).apply {
         text = value
         textSize = size
         setTextColor(color)
-        gravity = Gravity.CENTER
+        gravity = Gravity.START
+        textDirection = View.TEXT_DIRECTION_RTL
+        includeFontPadding = false
         typeface = android.graphics.Typeface.create(
             if (medium) "sans-serif-medium" else "sans-serif",
             android.graphics.Typeface.NORMAL
         )
-        setPadding(dp(8), dp(5), dp(8), dp(5))
+        setPadding(dp(2), dp(5), dp(2), dp(5))
     }
 
-    private fun section(root: LinearLayout, title: String, subtitle: String) {
-        val group = LinearLayout(this).apply {
+    private fun sectionCard(parent: LinearLayout, title: String, subtitle: String): LinearLayout {
+        val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(4), dp(18), dp(4), dp(8))
+            setPadding(dp(16), dp(15), dp(16), dp(14))
+            background = panelBackground(0xFF111A2B.toInt(), 22, 0x334C5B7A)
         }
-        group.addView(TextView(this).apply {
+        card.addView(TextView(this).apply {
             text = title
             textSize = 19f
-            setTextColor(0xFFC7B5FF.toInt())
+            setTextColor(0xFFD5C7FF.toInt())
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+            textDirection = View.TEXT_DIRECTION_RTL
+            includeFontPadding = false
         })
-        group.addView(TextView(this).apply {
+        card.addView(TextView(this).apply {
             text = subtitle
-            textSize = 13f
-            setTextColor(0xFF8F9AB8.toInt())
-            setPadding(0, dp(3), 0, 0)
+            textSize = 12f
+            setTextColor(0xFF98A6C3.toInt())
+            textDirection = View.TEXT_DIRECTION_RTL
+            includeFontPadding = false
+            setPadding(0, dp(5), 0, dp(10))
         })
-        root.addView(group, LinearLayout.LayoutParams(-1, -2))
+        parent.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = dp(14)
+        })
+        return card
     }
 
-    private fun addButton(root: LinearLayout, title: String, subtitle: String, action: () -> Unit) {
-        val button = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+    private fun addSettingRow(
+        parent: LinearLayout,
+        title: String,
+        subtitle: String,
+        symbol: String,
+        action: () -> Unit
+    ) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
             isFocusable = true
             isFocusableInTouchMode = true
-            setPadding(dp(20), dp(13), dp(20), dp(13))
-            background = panelBackground(0xFF171F33.toInt(), 17)
-            addView(TextView(this@MainActivity).apply {
-                text = title
-                textSize = 16f
-                setTextColor(0xFFF5F3FF.toInt())
-                typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-            })
-            addView(TextView(this@MainActivity).apply {
-                text = subtitle
-                textSize = 12f
-                setTextColor(0xFF9BA7C3.toInt())
-                setPadding(0, dp(4), 0, 0)
-            })
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = panelBackground(0xFF19243A.toInt(), 16, 0x334A5875)
+            contentDescription = title + ". " + subtitle
             setOnFocusChangeListener { view, hasFocus ->
-                view.scaleX = if (hasFocus) 1.015f else 1f
-                view.scaleY = if (hasFocus) 1.015f else 1f
+                view.scaleX = if (hasFocus) 1.018f else 1f
+                view.scaleY = if (hasFocus) 1.018f else 1f
+                view.elevation = if (hasFocus) dp(7).toFloat() else 0f
                 view.background = panelBackground(
-                    if (hasFocus) 0xFF30284D.toInt() else 0xFF171F33.toInt(), 17
+                    if (hasFocus) 0xFF2A3152.toInt() else 0xFF19243A.toInt(),
+                    16,
+                    if (hasFocus) 0xFFD0BFFF.toInt() else 0x334A5875
                 )
             }
             setOnClickListener { action() }
         }
-        root.addView(button, LinearLayout.LayoutParams(-1, dp(76)).apply {
+        val texts = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        texts.addView(TextView(this).apply {
+            text = title
+            textSize = 15f
+            setTextColor(0xFFF4F3FF.toInt())
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+            textDirection = View.TEXT_DIRECTION_RTL
+            includeFontPadding = false
+        })
+        texts.addView(TextView(this).apply {
+            text = subtitle
+            textSize = 11.5f
+            setTextColor(0xFFA8B4CC.toInt())
+            textDirection = View.TEXT_DIRECTION_RTL
+            includeFontPadding = false
+            setPadding(0, dp(4), 0, 0)
+        })
+        row.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(TextView(this).apply {
+            text = symbol
+            textSize = 20f
+            gravity = Gravity.CENTER
+            setTextColor(0xFFCBB9FF.toInt())
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        }, LinearLayout.LayoutParams(dp(42), dp(42)))
+        parent.addView(row, LinearLayout.LayoutParams(-1, dp(68)).apply {
             topMargin = dp(4)
             bottomMargin = dp(4)
         })
+    }
+
+    private fun addQuickAction(
+        parent: LinearLayout,
+        title: String,
+        subtitle: String,
+        action: () -> Unit
+    ): TextView {
+        val button = TextView(this).apply {
+            text = title + "\n" + subtitle
+            textSize = 15f
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            textDirection = View.TEXT_DIRECTION_RTL
+            includeFontPadding = false
+            setTextColor(0xFFF7F4FF.toInt())
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+            isFocusable = true
+            isFocusableInTouchMode = true
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            background = panelBackground(0xFF453A72.toInt(), 18, 0x99C2ADFF.toInt())
+            setOnFocusChangeListener { view, hasFocus ->
+                view.scaleX = if (hasFocus) 1.025f else 1f
+                view.scaleY = if (hasFocus) 1.025f else 1f
+                view.background = panelBackground(
+                    if (hasFocus) 0xFF6655A0.toInt() else 0xFF453A72.toInt(),
+                    18,
+                    if (hasFocus) 0xFFE3D8FF.toInt() else 0x99C2ADFF.toInt()
+                )
+            }
+            setOnClickListener { action() }
+        }
+        parent.addView(button, LinearLayout.LayoutParams(0, -1, 1f).apply {
+            if (parent.childCount == 0) marginEnd = dp(8) else marginStart = dp(8)
+        })
+        return button
     }
 
     private fun chooseImages() {
@@ -317,6 +478,55 @@ class MainActivity : Activity() {
             .show()
     }
 
+    private fun chooseCrossfadeDuration() {
+        val seconds = intArrayOf(1, 2, 3, 5, 7)
+        val labels = arrayOf("۱ ثانیه", "۲ ثانیه", "۳ ثانیه", "۵ ثانیه", "۷ ثانیه")
+        val current = prefs.getInt("crossfade_duration_sec", 3)
+        AlertDialog.Builder(this)
+            .setTitle("مدت انتقال تصاویر")
+            .setSingleChoiceItems(labels, seconds.indexOf(current).coerceAtLeast(2)) { dialog, which ->
+                prefs.edit().putInt("crossfade_duration_sec", seconds[which]).apply()
+                dialog.dismiss()
+                toast("مدت انتقال ذخیره شد.")
+            }
+            .setNegativeButton("بستن", null)
+            .show()
+    }
+
+    private fun editClockSize() {
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(18), dp(24), dp(8))
+        }
+        val value = TextView(this).apply {
+            textSize = 16f
+            setTextColor(0xFFF1EDFF.toInt())
+        }
+        val seek = SeekBar(this).apply {
+            max = 50
+            progress = (prefs.getInt("clock_scale", 100) - 75).coerceIn(0, 50)
+            isFocusable = true
+        }
+        fun update() { value.text = "اندازه ساعت: " + (seek.progress + 75) + "٪" }
+        seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) { update() }
+            override fun onStartTrackingTouch(bar: SeekBar?) {}
+            override fun onStopTrackingTouch(bar: SeekBar?) {}
+        })
+        update()
+        layout.addView(value)
+        layout.addView(seek)
+        AlertDialog.Builder(this)
+            .setTitle("اندازه ساعت")
+            .setView(layout)
+            .setPositiveButton("ذخیره") { _, _ ->
+                prefs.edit().putInt("clock_scale", seek.progress + 75).apply()
+                toast("اندازه ساعت ذخیره شد.")
+            }
+            .setNegativeButton("لغو", null)
+            .show()
+    }
+
     private fun editDisplayOptions() {
         val options = listOf(
             "نمایش ساعت" to "show_clock",
@@ -324,7 +534,8 @@ class MainActivity : Activity() {
             "نمایش آب‌وهوا" to "show_weather",
             "نمایش نشان Nexvor" to "show_brand",
             "ساعت ۲۴ ساعته" to "clock_24h",
-            "تعویض تصادفی تصاویر" to "shuffle_images"
+            "تعویض تصادفی تصاویر" to "shuffle_images",
+            "حرکت آرام ذرات و افکت‌ها" to "ambient_motion"
         )
         val checks = options.map { (title, key) ->
             CheckBox(this).apply {
@@ -352,13 +563,13 @@ class MainActivity : Activity() {
     }
 
     private fun defaultFor(key: String): Boolean = when (key) {
-        "show_clock", "show_date", "show_weather", "show_brand", "clock_24h" -> true
+        "show_clock", "show_date", "show_weather", "show_brand", "clock_24h", "ambient_motion" -> true
         else -> false
     }
 
     private fun editClockStyle() {
-        val styles = arrayOf("مدرن و نازک", "خوانا و متعادل", "فشرده و دیجیتال")
-        val current = prefs.getInt("clock_style", 0).coerceIn(0, 2)
+        val styles = arrayOf("مدرن و نازک", "خوانا و متعادل", "فشرده و دیجیتال", "گرد و نرم")
+        val current = prefs.getInt("clock_style", 0).coerceIn(0, 3)
         AlertDialog.Builder(this)
             .setTitle("سبک فونت ساعت")
             .setSingleChoiceItems(styles, current) { dialog, which ->
@@ -372,21 +583,27 @@ class MainActivity : Activity() {
 
     private fun testWeather() {
         val city = prefs.getString("city", "Tehran") ?: "Tehran"
-        toast("در حال بررسی آب‌وهوا برای $city ...")
+        toast("در حال بررسی آب‌وهوا برای " + city + " ...")
         WeatherRepository.load(this, city, true) { result ->
             if (result != null) {
                 val details = buildString {
                     append(city).append("\n")
                     append(result.temperature).append("  •  ").append(result.description)
-                    if (result.humidity.isNotBlank()) append("\\nرطوبت: ").append(result.humidity).append("٪")
-                    if (result.feelsLike.isNotBlank()) append("\\nدمای احساسی: ").append(result.feelsLike).append("°")
-                    if (result.windSpeed.isNotBlank()) append("\\nسرعت باد: ").append(result.windSpeed)
-                    append("\\n\\nمنبع: رونماهوا")
+                    if (result.humidity.isNotBlank()) append("\nرطوبت: ").append(result.humidity).append("٪")
+                    if (result.feelsLike.isNotBlank()) append("\nدمای احساسی: ").append(result.feelsLike).append("°")
+                    if (result.windSpeed.isNotBlank()) append("\nسرعت باد: ").append(result.windSpeed).append(" km/h")
+                    append("\n\nمنبع: ").append(result.provider)
+                    if (result.isStale) {
+                        append("\n\nاتصال تازه برقرار نشد؛ این اطلاعات از حافظه ذخیره‌شده است.")
+                        append("\n").append(prefs.getString("weather_error", ""))
+                    } else {
+                        append("\n\nاطلاعات با موفقیت تازه‌سازی شد.")
+                    }
                 }
                 AlertDialog.Builder(this)
-                    .setTitle("آب‌وهوا با موفقیت دریافت شد")
+                    .setTitle(if (result.isStale) "نمایش آخرین اطلاعات ذخیره‌شده" else "آب‌وهوا به‌روز است")
                     .setMessage(details)
-                    .setPositiveButton("عالی", null)
+                    .setPositiveButton("باشه", null)
                     .show()
             } else {
                 val error = prefs.getString("weather_error", "خطای نامشخص؛ اتصال اینترنت را بررسی کن.")
@@ -448,8 +665,8 @@ class MainActivity : Activity() {
         val city = prefs.getString("city", "Tehran") ?: "Tehran"
         val interval = prefs.getInt("slide_interval_sec", 60)
         val intervalText = if (interval < 60) interval.toString() + " ثانیه" else (interval / 60).toString() + " دقیقه"
-        status.text = "شهر: " + city + "   •   عکس‌ها: " + imageCount +
-            (if (remote.isNullOrBlank()) "" else " + لینک") + "\nتعویض هر " + intervalText
+        status.text = "وضعیت فعلی  •  شهر: " + city + "   |   تصاویر: " + imageCount +
+            (if (remote.isNullOrBlank()) "" else " + لینک") + "   |   هر تصویر: " + intervalText
     }
 
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()

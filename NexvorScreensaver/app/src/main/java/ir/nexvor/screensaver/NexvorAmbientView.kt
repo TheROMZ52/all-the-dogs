@@ -187,6 +187,7 @@ class NexvorAmbientView(context: Context) : View(context) {
         if (w <= 0f || h <= 0f) return
         val now = System.currentTimeMillis()
         drawGradient(canvas, w, h)
+        drawAuroraRibbons(canvas, w, h, now)
         drawStars(canvas, w, h, now)
         drawSlideshow(canvas, w, h, now)
         drawAmbientOverlay(canvas, w, h)
@@ -218,6 +219,7 @@ class NexvorAmbientView(context: Context) : View(context) {
             paint.typeface = when (prefs.getInt("clock_style", 0)) {
                 1 -> Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 2 -> Typeface.create("sans-serif-condensed", Typeface.NORMAL)
+                3 -> Typeface.create("sans-serif-rounded", Typeface.NORMAL)
                 else -> Typeface.create("sans-serif-light", Typeface.NORMAL)
             }
             paint.textAlign = Paint.Align.LEFT
@@ -250,6 +252,43 @@ class NexvorAmbientView(context: Context) : View(context) {
         paint.shader = null
     }
 
+    private fun drawAuroraRibbons(canvas: Canvas, w: Float, h: Float, now: Long) {
+        val accent = accentColor()
+        val animated = prefs.getBoolean("ambient_motion", true)
+        val sway = if (animated) sin(now / 9000.0).toFloat() else 0f
+        repeat(3) { index ->
+            val baseY = h * (0.23f + index * 0.105f)
+            val path = android.graphics.Path().apply {
+                moveTo(-w * 0.08f, baseY)
+                cubicTo(
+                    w * 0.20f, baseY - h * (0.075f + sway * 0.018f),
+                    w * 0.58f, baseY + h * (0.12f - sway * 0.015f),
+                    w * 1.08f, baseY - h * 0.065f
+                )
+            }
+            val glowAlpha = if (animated) 24 + index * 5 else 16 + index * 3
+            paint.style = Paint.Style.STROKE
+            paint.strokeCap = Paint.Cap.ROUND
+            paint.strokeWidth = h * (0.014f + index * 0.004f)
+            paint.shader = LinearGradient(
+                0f, baseY, w, baseY + h * 0.08f,
+                intArrayOf(
+                    Color.TRANSPARENT,
+                    Color.argb(glowAlpha, Color.red(accent), Color.green(accent), Color.blue(accent)),
+                    Color.argb(glowAlpha / 2, 95, 155, 255),
+                    Color.TRANSPARENT
+                ),
+                null,
+                Shader.TileMode.CLAMP
+            )
+            canvas.drawPath(path, paint)
+        }
+        paint.shader = null
+        paint.style = Paint.Style.FILL
+        paint.strokeCap = Paint.Cap.BUTT
+        paint.alpha = 255
+    }
+
     private fun drawStars(canvas: Canvas, w: Float, h: Float, now: Long) {
         val random = Random(7142L)
         paint.style = Paint.Style.FILL
@@ -258,7 +297,9 @@ class NexvorAmbientView(context: Context) : View(context) {
             val y = random.nextFloat() * h
             val radius = (0.8f + random.nextFloat() * 1.8f) * resources.displayMetrics.density
             val phase = index * 0.43
-            val alpha = (24 + 44 * (0.5 + 0.5 * sin(now / 1700.0 + phase))).toInt().coerceIn(12, 75)
+            val alpha = if (prefs.getBoolean("ambient_motion", true)) {
+                (24 + 44 * (0.5 + 0.5 * sin(now / 1700.0 + phase))).toInt().coerceIn(12, 75)
+            } else 42
             paint.color = Color.argb(alpha, 210, 212, 255)
             canvas.drawCircle(x, y, radius, paint)
         }
@@ -272,7 +313,8 @@ class NexvorAmbientView(context: Context) : View(context) {
         val position = elapsed % intervalMs
         val shuffle = prefs.getBoolean("shuffle_images", false)
         val currentIndex = orderForCycle(list.size, cycle, shuffle).first()
-        val fadeDuration = 3500L.coerceAtMost(intervalMs / 3)
+        val configuredFade = prefs.getInt("crossfade_duration_sec", 3).coerceIn(1, 7) * 1000L
+        val fadeDuration = configuredFade.coerceAtMost(intervalMs / 3)
         val fadeStart = intervalMs - fadeDuration
         val fade = if (list.size > 1 && position >= fadeStart) {
             ((position - fadeStart).toFloat() / fadeDuration.toFloat() * 255f).toInt().coerceIn(0, 255)
@@ -322,45 +364,135 @@ class NexvorAmbientView(context: Context) : View(context) {
     }
 
     private fun drawWeatherCard(canvas: Canvas, w: Float, h: Float, accent: Int) {
-        val left = w * 0.70f
-        val top = h * 0.215f
+        val left = w * 0.665f
+        val top = h * 0.225f
         val right = w * 0.925f
-        val bottom = h * 0.64f
-        paint.color = Color.argb(68, 240, 240, 255)
-        canvas.drawRoundRect(RectF(left, top, right, bottom), 28f, 28f, paint)
+        val bottom = h * 0.635f
+        val width = right - left
+        val height = bottom - top
+        val rect = RectF(left, top, right, bottom)
+
+        paint.style = Paint.Style.FILL
+        paint.shader = LinearGradient(
+            left, top, right, bottom,
+            intArrayOf(0xB52B3552.toInt(), 0x8F18243A.toInt(), 0xA51A1E36.toInt()),
+            null,
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawRoundRect(rect, 34f, 34f, paint)
+        paint.shader = null
+
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 1.5f
-        paint.color = Color.argb(80, 220, 210, 255)
-        canvas.drawRoundRect(RectF(left, top, right, bottom), 28f, 28f, paint)
+        paint.color = Color.argb(105, 224, 216, 255)
+        canvas.drawRoundRect(rect, 34f, 34f, paint)
         paint.style = Paint.Style.FILL
-        drawRtl(canvas, "آب‌وهوا", right - 24f, top + 24f, right - left - 48f, h * 0.028f, accent)
 
+        val cityTitle = if (city.isBlank()) "آب‌وهوا" else "آب‌وهوا  •  " + city
+        drawRtl(canvas, cityTitle, right - 28f, top + h * 0.045f, width - 56f, h * 0.024f, accent)
+
+        val temperature = weather?.temperature ?: if (weatherLoading) "…" else "--"
         paint.textAlign = Paint.Align.RIGHT
         paint.typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
         paint.color = Color.WHITE
-        paint.textSize = h * 0.082f
-        paint.setShadowLayer(14f, 0f, 0f, Color.argb(100, Color.red(accent), Color.green(accent), Color.blue(accent)))
-        canvas.drawText(weather?.temperature ?: if (weatherLoading) "…" else "--", right - 24f, top + h * 0.205f, paint)
+        paint.textSize = h * 0.105f
+        paint.setShadowLayer(18f, 0f, 0f, Color.argb(115, Color.red(accent), Color.green(accent), Color.blue(accent)))
+        canvas.drawText(temperature, right - 30f, top + h * 0.225f, paint)
         paint.clearShadowLayer()
 
+        drawWeatherGlyph(
+            canvas,
+            left + width * 0.23f,
+            top + h * 0.175f,
+            h * 0.063f,
+            accent,
+            weather?.description.orEmpty()
+        )
+
         val condition = weather?.description ?: if (weatherLoading) "در حال دریافت اطلاعات" else
-            (prefs.getString("weather_error", null) ?: "اطلاعات در دسترس نیست").take(34)
-        drawRtl(canvas, condition, right - 24f, top + h * 0.245f, right - left - 48f,
-            h * 0.022f, Color.rgb(226, 229, 244))
-        weather?.humidity?.takeIf { it.isNotBlank() }?.let {
-            drawRtl(canvas, "رطوبت " + it + "٪", right - 24f, top + h * 0.305f,
-                right - left - 48f, h * 0.021f, Color.rgb(168, 179, 205))
+            (prefs.getString("weather_error", null) ?: "اطلاعات در دسترس نیست")
+        drawRtl(
+            canvas,
+            condition.take(48),
+            right - 28f,
+            top + h * 0.275f,
+            width - 56f,
+            h * 0.022f,
+            Color.rgb(232, 235, 248)
+        )
+
+        val metrics = buildString {
+            weather?.humidity?.takeIf { it.isNotBlank() }?.let { append("رطوبت ").append(it).append("٪") }
+            weather?.windSpeed?.takeIf { it.isNotBlank() }?.let {
+                if (isNotEmpty()) append("   •   ")
+                append("باد ").append(it)
+            }
         }
-        weather?.feelsLike?.takeIf { it.isNotBlank() }?.let {
-            drawRtl(canvas, "دمای احساسی " + it + "°", right - 24f, top + h * 0.355f,
-                right - left - 48f, h * 0.019f, Color.rgb(168, 179, 205))
+        if (metrics.isNotBlank()) {
+            drawRtl(canvas, metrics, right - 28f, bottom - h * 0.095f, width - 56f,
+                h * 0.020f, Color.rgb(188, 199, 222))
         }
-        weather?.windSpeed?.takeIf { it.isNotBlank() }?.let {
-            drawRtl(canvas, "سرعت باد " + it, right - 24f, top + h * 0.395f,
-                right - left - 48f, h * 0.019f, Color.rgb(168, 179, 205))
+
+        val providerText = when {
+            weather?.isStale == true -> "آخرین داده ذخیره‌شده  •  " + weather?.provider
+            weather != null -> "به‌روزرسانی زنده  •  " + weather?.provider
+            weatherLoading -> "در حال اتصال به سرویس هواشناسی"
+            else -> "اتصال برقرار نشد؛ برای تلاش دوباره تنظیمات را باز کن"
         }
-        drawRtl(canvas, "داده از رونماهوا", right - 24f, bottom - h * 0.048f,
-            right - left - 48f, h * 0.016f, Color.argb(150, 210, 215, 235))
+        drawRtl(canvas, providerText, right - 28f, bottom - h * 0.035f,
+            width - 56f, h * 0.015f, Color.argb(190, 202, 208, 229))
+    }
+
+    private fun drawWeatherGlyph(
+        canvas: Canvas,
+        cx: Float,
+        cy: Float,
+        radius: Float,
+        accent: Int,
+        description: String
+    ) {
+        val condition = description.lowercase()
+        val isRain = condition.contains("باران") || condition.contains("رگبار") ||
+            condition.contains("بارش")
+        val isSnow = condition.contains("برف")
+        val isThunder = condition.contains("رعد") || condition.contains("طوفان")
+
+        paint.style = Paint.Style.FILL
+        paint.color = Color.argb(32, Color.red(accent), Color.green(accent), Color.blue(accent))
+        canvas.drawCircle(cx, cy, radius * 1.55f, paint)
+
+        val cloud = android.graphics.Path().apply {
+            moveTo(cx - radius * 0.95f, cy + radius * 0.22f)
+            cubicTo(cx - radius * 1.10f, cy - radius * 0.24f, cx - radius * 0.62f, cy - radius * 0.56f, cx - radius * 0.25f, cy - radius * 0.36f)
+            cubicTo(cx - radius * 0.05f, cy - radius * 1.08f, cx + radius * 0.78f, cy - radius * 0.95f, cx + radius * 0.78f, cy - radius * 0.12f)
+            cubicTo(cx + radius * 1.34f, cy - radius * 0.05f, cx + radius * 1.28f, cy + radius * 0.58f, cx + radius * 0.76f, cy + radius * 0.58f)
+            lineTo(cx - radius * 0.52f, cy + radius * 0.58f)
+            cubicTo(cx - radius * 0.92f, cy + radius * 0.58f, cx - radius * 1.08f, cy + radius * 0.38f, cx - radius * 0.95f, cy + radius * 0.22f)
+            close()
+        }
+        paint.color = Color.argb(235, 226, 228, 249)
+        canvas.drawPath(cloud, paint)
+
+        if (isRain || isThunder) {
+            paint.color = accent
+            paint.strokeWidth = radius * 0.10f
+            paint.strokeCap = Paint.Cap.ROUND
+            repeat(if (isThunder) 2 else 3) { index ->
+                val x = cx - radius * 0.46f + index * radius * 0.43f
+                canvas.drawLine(x, cy + radius * 0.78f, x - radius * 0.14f, cy + radius * 1.18f, paint)
+            }
+        } else if (isSnow) {
+            paint.color = accent
+            repeat(3) { index ->
+                val x = cx - radius * 0.42f + index * radius * 0.43f
+                canvas.drawCircle(x, cy + radius * 0.98f, radius * 0.09f, paint)
+            }
+        } else if (!condition.contains("ابری") && !condition.contains("مه")) {
+            paint.color = Color.argb(230, 255, 215, 143)
+            canvas.drawCircle(cx - radius * 0.40f, cy - radius * 0.72f, radius * 0.34f, paint)
+        }
+        paint.strokeCap = Paint.Cap.BUTT
+        paint.style = Paint.Style.FILL
     }
 
     private fun drawFooter(canvas: Canvas, w: Float, h: Float) {
@@ -389,7 +521,7 @@ class NexvorAmbientView(context: Context) : View(context) {
         val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = size
             this.color = color
-            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         }
         val layout = StaticLayout.Builder.obtain(text, 0, text.length, textPaint, maxWidth.toInt().coerceAtLeast(1))
             .setAlignment(Layout.Alignment.ALIGN_OPPOSITE)
