@@ -97,14 +97,7 @@ class GalleryPickerActivity : Activity() {
         adapter = PhotoAdapter()
         grid.adapter = adapter
         grid.setOnItemClickListener { _, _, position, _ ->
-            val uri = photos[position].uri
-            if (selected.contains(uri)) selected.remove(uri)
-            else if (selected.size < 8) selected.add(uri)
-            else {
-                android.widget.Toast.makeText(this, "حداکثر ۸ عکس می‌توانی انتخاب کنی.", android.widget.Toast.LENGTH_SHORT).show()
-            }
-            adapter.notifyDataSetChanged()
-            updateCount()
+            togglePhoto(position)
         }
         root.addView(grid, LinearLayout.LayoutParams(-1, 0, 1f))
 
@@ -173,6 +166,19 @@ class GalleryPickerActivity : Activity() {
         val hasPhotos = photos.isNotEmpty()
         grid.visibility = if (hasPhotos) View.VISIBLE else View.GONE
         empty.visibility = if (hasPhotos) View.GONE else View.VISIBLE
+        updateCount()
+    }
+
+    private fun togglePhoto(position: Int) {
+        val photo = photos.getOrNull(position) ?: return
+        if (selected.contains(photo.uri)) {
+            selected.remove(photo.uri)
+        } else if (selected.size < 8) {
+            selected.add(photo.uri)
+        } else {
+            android.widget.Toast.makeText(this, "حداکثر ۸ عکس می‌توانی انتخاب کنی.", android.widget.Toast.LENGTH_SHORT).show()
+        }
+        adapter.notifyDataSetChanged()
         updateCount()
     }
 
@@ -254,8 +260,19 @@ class GalleryPickerActivity : Activity() {
                 frame = FrameLayout(this@GalleryPickerActivity).apply {
                     isFocusable = true
                     isFocusableInTouchMode = true
+                    isClickable = true
                     background = rounded(0xFF172237.toInt(), 14, 0x554C5B7A)
                     setPadding(dp(4), dp(4), dp(4), dp(4))
+                    setOnClickListener { togglePhoto(position) }
+                    setOnFocusChangeListener { view, focused ->
+                        view.scaleX = if (focused) 1.045f else 1f
+                        view.scaleY = if (focused) 1.045f else 1f
+                        view.background = rounded(
+                            if (focused) 0xFF342B58.toInt() else 0xFF172237.toInt(),
+                            14,
+                            if (focused) Color.WHITE else 0x554C5B7A
+                        )
+                    }
                 }
                 val image = ImageView(this@GalleryPickerActivity).apply {
                     scaleType = ImageView.ScaleType.CENTER_CROP
