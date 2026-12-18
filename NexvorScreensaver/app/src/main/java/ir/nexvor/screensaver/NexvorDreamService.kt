@@ -1,4 +1,5 @@
 package ir.nexvor.screensaver
+
 import android.service.dreams.DreamService
 
 class NexvorDreamService : DreamService() {
