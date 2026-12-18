@@ -17,11 +17,22 @@ class NexvorAmbientView(context: Context) : View(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val clock = SimpleDateFormat("HH:mm", Locale.getDefault())
     private val date = SimpleDateFormat("EEEE، d MMMM yyyy", Locale("fa"))
+    private val city = prefs.getString("city", "تهران") ?: "تهران"
+    private var weather: WeatherSnapshot? = null
+    private var weatherLoading = true
     private val background = runCatching {
         prefs.getString("background_uri", null)?.let { value ->
             context.contentResolver.openInputStream(Uri.parse(value))?.use { BitmapFactory.decodeStream(it) }
         }
     }.getOrNull()
+
+    init {
+        WeatherRepository.load(context, city) {
+            weather = it
+            weatherLoading = false
+            invalidate()
+        }
+    }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
@@ -39,6 +50,7 @@ class NexvorAmbientView(context: Context) : View(context) {
         }
         paint.color = Color.argb(155, 5, 7, 18)
         canvas.drawRect(0f, 0f, w, h, paint)
+        paint.textAlign = Paint.Align.LEFT
         paint.color = Color.rgb(183, 156, 255)
         paint.textSize = h * 0.035f
         canvas.drawText("N E X V O R", w * 0.075f, h * 0.16f, paint)
@@ -50,10 +62,25 @@ class NexvorAmbientView(context: Context) : View(context) {
         canvas.drawText(date.format(Date()), w * 0.08f, h * 0.58f, paint)
         paint.color = Color.rgb(183, 156, 255)
         paint.textSize = h * 0.027f
-        canvas.drawText(prefs.getString("city", "Tehran") ?: "Tehran", w * 0.08f, h * 0.72f, paint)
-        paint.color = Color.rgb(190, 195, 215)
-        paint.textSize = h * 0.025f
-        canvas.drawText("WEATHER CONNECTOR  •  NEXT BUILD", w * 0.08f, h * 0.77f, paint)
+        canvas.drawText(city, w * 0.08f, h * 0.72f, paint)
+        paint.textAlign = Paint.Align.RIGHT
+        paint.color = Color.rgb(183, 156, 255)
+        paint.textSize = h * 0.035f
+        canvas.drawText("آب‌وهوا", w * 0.91f, h * 0.30f, paint)
+        paint.color = Color.WHITE
+        paint.textSize = h * 0.085f
+        canvas.drawText(weather?.temperature ?: if (weatherLoading) "…" else "--", w * 0.91f, h * 0.43f, paint)
+        paint.color = Color.rgb(210, 214, 230)
+        paint.textSize = h * 0.026f
+        canvas.drawText(weather?.description ?: if (weatherLoading) "در حال دریافت اطلاعات" else "اطلاعات در دسترس نیست", w * 0.91f, h * 0.50f, paint)
+        weather?.humidity?.takeIf { it.isNotBlank() }?.let {
+            paint.color = Color.rgb(160, 170, 195)
+            paint.textSize = h * 0.023f
+            canvas.drawText("رطوبت " + it + "٪", w * 0.91f, h * 0.56f, paint)
+        }
+        paint.color = Color.rgb(130, 135, 160)
+        paint.textSize = h * 0.018f
+        canvas.drawText("هواشناسی از رونماهوا", w * 0.91f, h * 0.91f, paint)
         postInvalidateDelayed(1000)
     }
 }
