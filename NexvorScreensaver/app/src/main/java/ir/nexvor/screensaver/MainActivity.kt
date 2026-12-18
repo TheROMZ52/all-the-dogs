@@ -376,7 +376,7 @@ class MainActivity : Activity() {
         WeatherRepository.load(this, city, true) { result ->
             if (result != null) {
                 val details = buildString {
-                    append(city).append("\\n")
+                    append(city).append("\n")
                     append(result.temperature).append("  •  ").append(result.description)
                     if (result.humidity.isNotBlank()) append("\\nرطوبت: ").append(result.humidity).append("٪")
                     if (result.feelsLike.isNotBlank()) append("\\nدمای احساسی: ").append(result.feelsLike).append("°")
