@@ -2,9 +2,9 @@
 
 A native Kotlin Android TV ambient display and DreamService, designed for landscape televisions and D-pad navigation.
 
-## Nexvor Screensaver 1.1.0
+## Nexvor Screensaver 1.2.0
 
-This release upgrades the original prototype with a 15-part feature set:
+This release upgrades the original prototype with a Updated feature set:
 
 1. Multi-image selection from internal storage and USB providers.
 2. Direct HTTP/HTTPS image URL support.
@@ -19,8 +19,8 @@ This release upgrades the original prototype with a 15-part feature set:
 11. Right-to-left text layout for Persian labels.
 12. Burn-in mitigation using subtle periodic layout shifts.
 13. Downsampled image decoding and a bounded remote-image download size.
-14. Automatic weather refresh with a ten-minute cache and stale-cache fallback.
-15. TV-friendly settings, focus feedback, fullscreen preview and Android DreamService integration.
+14. Automatic weather refresh, manual connection test, readable error messages and ten-minute cache.
+15. Card-based TV settings, clearer Persian typography, clock font styles, expanded slideshow intervals, weather diagnostics, fullscreen preview and Android DreamService integration.
 
 ## Weather provider
 
