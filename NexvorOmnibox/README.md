@@ -10,7 +10,7 @@ Persian-first RTL multi-messenger bot management starter.
 - Telegram webhook registration when APP_BASE_URL is configured.
 - Telegram webhook receiver validates Telegram's secret-token header and stores incoming text/media metadata.
 - Authenticated API for listing messages belonging to the signed-in user's bot.
-- Authenticated Telegram media download proxy; file IDs are checked against the selected owned bot before the server streams media from Telegram.
+- Authenticated Telegram media streaming proxy; incoming images, MP4 video, and supported audio can be previewed inline, while other files download as attachments. File IDs are checked against the selected owned bot.
 - Supabase RLS policies for per-user bot and message reads.
 
 ## Setup
@@ -40,4 +40,4 @@ Persian-first RTL multi-messenger bot management starter.
 - Message deduplication index compatible with the webhook upsert conflict target.
 
 ## Not implemented yet
-Rubika adapter, inbound media preview (downloads are available), webhook retries, bot deletion/rotation, rate limits, audit log and production deployment verification. Telegram bots only receive updates delivered to them by Telegram; they cannot read arbitrary personal-account conversations. Never log tokens.
+Rubika adapter, Rubika adapter, webhook retries, bot deletion/rotation, rate limits, audit log and production deployment verification. Telegram bots only receive updates delivered to them by Telegram; they cannot read arbitrary personal-account conversations. Never log tokens.
