@@ -13,6 +13,7 @@ Persian-first RTL multi-messenger bot management starter.
 - Authenticated API for listing messages belonging to the signed-in user's bot.
 - Authenticated Telegram media streaming proxy; incoming images, MP4 video, and supported audio can be previewed inline, while other files download as attachments. File IDs are checked against the selected owned bot.
 - Authenticated Rubika text replies through the Rubika Bot API.
+- Shared string message key supports Rubika's string message IDs and Telegram's numeric IDs.
 - Supabase RLS policies for per-user bot and message reads.
 
 ## Setup
@@ -43,4 +44,4 @@ Persian-first RTL multi-messenger bot management starter.
 - Message deduplication index compatible with the webhook upsert conflict target.
 
 ## Not implemented yet
-Rubika media upload/download, webhook retries, bot deletion/rotation, rate limits, audit log and production deployment verification. Telegram bots only receive updates delivered to them by Telegram; they cannot read arbitrary personal-account conversations. Never log tokens.
+Rubika media upload/download, Rubika inline-event handling, webhook retries, bot deletion/rotation, rate limits, audit log and production deployment verification. Telegram bots only receive updates delivered to them by Telegram; they cannot read arbitrary personal-account conversations. Never log tokens.
