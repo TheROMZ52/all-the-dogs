@@ -29,6 +29,8 @@ export async function GET(req:Request){
   const fileResponse=await fetch('https://api.telegram.org/file/bot'+token+'/'+metadata.result.file_path,{cache:'no-store',signal:AbortSignal.timeout(30000)});
   if(!fileResponse.ok||!fileResponse.body)return NextResponse.json({error:'دریافت فایل از تلگرام ناموفق بود.'},{status:502});
   const filename=metadata.result.file_path.split('/').pop()?.replace(/[^a-zA-Z0-9._-]/g,'_')||'telegram-file';
-  return new Response(fileResponse.body,{headers:{'content-type':fileResponse.headers.get('content-type')||'application/octet-stream','content-disposition':'attachment; filename="'+filename+'"','cache-control':'private, no-store','x-content-type-options':'nosniff'}});
+  const mime=fileResponse.headers.get('content-type')||'application/octet-stream';
+  const inline=url.searchParams.get('inline')==='1'&&(/^(image\\/(jpeg|png|webp)|video\\/mp4|audio\\/(mpeg|ogg|mp4))$/i).test(mime);
+  return new Response(fileResponse.body,{headers:{'content-type':mime,'content-disposition':(inline?'inline':'attachment')+'; filename="'+filename+'"','cache-control':'private, no-store','x-content-type-options':'nosniff'}});
  }catch{return NextResponse.json({error:'خطای سرور هنگام دریافت فایل.'},{status:500});}
 }
