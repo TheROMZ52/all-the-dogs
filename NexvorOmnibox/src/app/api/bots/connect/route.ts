@@ -28,7 +28,7 @@ export async function POST(req:Request){
    const result=await response.json();
    const info=result.data?.bot||result.data||result.bot||{};
    if(!response.ok||result.status!=='OK'||(!info.bot_id&&!info.id&&!info.username&&!info.name&&!info.bot_name))return NextResponse.json({error:'توکن روبیکا معتبر نیست یا پاسخ API قابل شناسایی نبود.'},{status:400});
-   displayName=info.bot_name||info.name||info.username||'Rubika bot';
+   displayName=info.bot_title||info.bot_name||info.name||info.username||'Rubika bot';
    username=info.username||info.bot_id||info.id||displayName;
   }
 
