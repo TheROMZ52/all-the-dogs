@@ -10,6 +10,7 @@ Persian-first RTL multi-messenger bot management starter.
 - Telegram webhook registration when APP_BASE_URL is configured.
 - Telegram webhook receiver validates Telegram's secret-token header and stores incoming text/media metadata.
 - Authenticated API for listing messages belonging to the signed-in user's bot.
+- Authenticated Telegram media download proxy; file IDs are checked against the selected owned bot before the server streams media from Telegram.
 - Supabase RLS policies for per-user bot and message reads.
 
 ## Setup
@@ -28,7 +29,8 @@ Persian-first RTL multi-messenger bot management starter.
 - `POST /api/bots/connect`: authenticated; validates Telegram token, encrypts it, stores bot metadata, and registers a webhook when APP_BASE_URL is set.
 - `GET /api/bots/list`: authenticated; returns bot metadata only.
 - `POST /api/webhooks/telegram/[botId]`: validates Telegram webhook secret and stores incoming updates.
-- `GET /api/messages?botId=...`: authenticated; returns recent messages for an owned bot.
+- `GET /api/messages?botId=...`: authenticated; returns recent messages and media file IDs for an owned bot.
+- `GET /api/messages/media?botId=...&fileId=...`: authenticated; verifies ownership and streams an incoming Telegram file without exposing the bot token.
 - `POST /api/messages/send`: authenticated; accepts JSON text messages or multipart form data with `botId`, `chatId`, optional `text`, and optional `file`.
 
 ## Recently added
@@ -38,4 +40,4 @@ Persian-first RTL multi-messenger bot management starter.
 - Message deduplication index compatible with the webhook upsert conflict target.
 
 ## Not implemented yet
-Rubika adapter, inbound media download/preview (incoming file IDs are stored only), webhook retries, bot deletion/rotation, rate limits, audit log and production deployment verification. Telegram bots only receive updates delivered to them by Telegram; they cannot read arbitrary personal-account conversations. Never log tokens.
+Rubika adapter, inbound media preview (downloads are available), webhook retries, bot deletion/rotation, rate limits, audit log and production deployment verification. Telegram bots only receive updates delivered to them by Telegram; they cannot read arbitrary personal-account conversations. Never log tokens.
