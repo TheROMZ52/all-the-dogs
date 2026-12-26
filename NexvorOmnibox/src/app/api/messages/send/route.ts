@@ -36,10 +36,10 @@ export async function POST(req:Request){
   if(error||!bot)return NextResponse.json({error:'ربات پیدا نشد.'},{status:404});
   if(bot.platform!=='telegram')return NextResponse.json({error:'این پیام‌رسان هنوز ارسال پیام را پشتیبانی نمی‌کند.'},{status:501});
   const token=decryptToken(bot.encrypted_token,bot.token_nonce,bot.token_tag);
-  const method=!file?'sendMessage':file.type.startsWith('image/')?'sendPhoto':file.type.startsWith('video/')?'sendVideo':file.type.startsWith('audio/')?'sendAudio':'sendDocument';
+  const method=!file?'sendMessage':file.type.startsWith('image/')?'sendPhoto':file.type.startsWith('video/')?'sendVideo':file.type==='audio/ogg'?'sendVoice':file.type.startsWith('audio/')?'sendAudio':'sendDocument';
   let response:Response;
   if(file){
-   const form=new FormData();form.set('chat_id',chatId);form.set(method==='sendPhoto'?'photo':method==='sendVideo'?'video':method==='sendAudio'?'audio':'document',file,file.name);
+   const form=new FormData();form.set('chat_id',chatId);form.set(method==='sendPhoto'?'photo':method==='sendVideo'?'video':method==='sendAudio'?'audio':method==='sendVoice'?'voice':'document',file,file.name);
    if(messageText.trim())form.set('caption',messageText.trim());
    response=await fetch('https://api.telegram.org/bot'+token+'/'+method,{method:'POST',body:form,cache:'no-store',signal:AbortSignal.timeout(30000)});
   }else{
