@@ -34,8 +34,15 @@ export async function POST(req:Request){
 
   const{data:bot,error}=await admin.from('bot_connections').select('id,platform,encrypted_token,token_nonce,token_tag').eq('id',botId).eq('owner_id',user.user.id).single();
   if(error||!bot)return NextResponse.json({error:'ربات پیدا نشد.'},{status:404});
-  if(bot.platform!=='telegram')return NextResponse.json({error:'این پیام‌رسان هنوز ارسال پیام را پشتیبانی نمی‌کند.'},{status:501});
   const token=decryptToken(bot.encrypted_token,bot.token_nonce,bot.token_tag);
+  if(bot.platform==='rubika'){
+   if(file)return NextResponse.json({error:'ارسال فایل روبیکا هنوز در حال پیاده‌سازی است؛ فعلاً پیام متنی بفرست.'},{status:501});
+   const response=await fetch('https://botapi.rubika.ir/v3/'+token+'/sendMessage',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat_id:chatId,text:messageText.trim()}),cache:'no-store',signal:AbortSignal.timeout(15000)});
+   const result=await response.json();
+   if(!response.ok||result.status!=='OK')return NextResponse.json({error:'ارسال پیام در روبیکا انجام نشد؛ دسترسی ربات به گفتگو را بررسی کن.'},{status:502});
+   return NextResponse.json({ok:true,messageId:result.data?.message_id||null});
+  }
+  if(bot.platform!=='telegram')return NextResponse.json({error:'این پیام‌رسان پشتیبانی نمی‌شود.'},{status:501});
   const method=!file?'sendMessage':file.type.startsWith('image/')?'sendPhoto':file.type.startsWith('video/')?'sendVideo':file.type==='audio/ogg'?'sendVoice':file.type.startsWith('audio/')?'sendAudio':'sendDocument';
   let response:Response;
   if(file){
