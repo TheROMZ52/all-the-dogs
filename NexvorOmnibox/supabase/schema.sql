@@ -20,7 +20,8 @@ create table if not exists public.bot_messages(
  created_at timestamptz not null default now()
 );
 alter table public.bot_messages add column if not exists raw_update jsonb not null default '{}'::jsonb;
-create unique index if not exists bot_messages_dedupe_idx on public.bot_messages(bot_id,chat_id,platform_message_id) where platform_message_id is not null;
+drop index if exists public.bot_messages_dedupe_idx;
+create unique index if not exists bot_messages_dedupe_idx on public.bot_messages(bot_id,chat_id,platform_message_id);
 create index if not exists bot_messages_bot_chat_created_idx on public.bot_messages(bot_id,chat_id,created_at desc);
 alter table public.bot_messages enable row level security;
 drop policy if exists "owners read messages from own bots" on public.bot_messages;
