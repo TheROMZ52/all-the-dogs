@@ -1,0 +1,2 @@
+import {createCipheriv,randomBytes} from 'node:crypto';
+export function encryptToken(value:string){const key=Buffer.from(process.env.TOKEN_ENCRYPTION_KEY||'','base64');if(key.length!==32)throw new Error('Encryption key must be 32 bytes');const nonce=randomBytes(12);const cipher=createCipheriv('aes-256-gcm',key,nonce);const encrypted=Buffer.concat([cipher.update(value,'utf8'),cipher.final()]);return{encrypted_token:encrypted.toString('base64'),token_nonce:nonce.toString('base64'),token_tag:cipher.getAuthTag().toString('base64')};}
