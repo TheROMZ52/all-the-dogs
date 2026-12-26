@@ -1,0 +1,4 @@
+import {NextResponse} from 'next/server';
+import {supabaseAdmin} from '@/lib/supabase-admin';
+export const runtime='nodejs';
+export async function GET(req:Request){const h=req.headers.get('authorization')||'';const token=h.startsWith('Bearer ')?h.slice(7):'';if(!token)return NextResponse.json({error:'ابتدا وارد حساب شو.'},{status:401});try{const admin=supabaseAdmin();const{data:user,error:authError}=await admin.auth.getUser(token);if(authError||!user.user)return NextResponse.json({error:'نشست معتبر نیست.'},{status:401});const{data,error}=await admin.from('bot_connections').select('id,platform,display_name,username,status,created_at').eq('owner_id',user.user.id).order('created_at',{ascending:false});if(error)return NextResponse.json({error:'دریافت ربات‌ها ناموفق بود.'},{status:500});return NextResponse.json({bots:data||[]});}catch{return NextResponse.json({error:'تنظیمات سرور کامل نیست.'},{status:500});}}
