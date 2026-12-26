@@ -30,7 +30,8 @@ export async function GET(req:Request){
   if(!fileResponse.ok||!fileResponse.body)return NextResponse.json({error:'دریافت فایل از تلگرام ناموفق بود.'},{status:502});
   const filename=metadata.result.file_path.split('/').pop()?.replace(/[^a-zA-Z0-9._-]/g,'_')||'telegram-file';
   const mime=fileResponse.headers.get('content-type')||'application/octet-stream';
-  const inline=url.searchParams.get('inline')==='1'&&(/^(image\\/(jpeg|png|webp)|video\\/mp4|audio\\/(mpeg|ogg|mp4))$/i).test(mime);
+  const inlineTypes=['image/jpeg','image/png','image/webp','video/mp4','audio/mpeg','audio/ogg','audio/mp4'];
+  const inline= url.searchParams.get('inline')==='1'&&inlineTypes.includes(mime.split(';')[0].trim().toLowerCase());
   return new Response(fileResponse.body,{headers:{'content-type':mime,'content-disposition':(inline?'inline':'attachment')+'; filename="'+filename+'"','cache-control':'private, no-store','x-content-type-options':'nosniff'}});
  }catch{return NextResponse.json({error:'خطای سرور هنگام دریافت فایل.'},{status:500});}
 }
