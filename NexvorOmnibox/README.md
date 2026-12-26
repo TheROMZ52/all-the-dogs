@@ -29,10 +29,13 @@ Persian-first RTL multi-messenger bot management starter.
 - `GET /api/bots/list`: authenticated; returns bot metadata only.
 - `POST /api/webhooks/telegram/[botId]`: validates Telegram webhook secret and stores incoming updates.
 - `GET /api/messages?botId=...`: authenticated; returns recent messages for an owned bot.
+- `POST /api/messages/send`: authenticated; accepts JSON text messages or multipart form data with `botId`, `chatId`, optional `text`, and optional `file`.
 
 ## Recently added
 - Inbox UI with recent Telegram messages and chat selection.
-- Authenticated Telegram text-reply endpoint; bot tokens are decrypted only on the server.
+- Authenticated Telegram text and media sending (photo, video, audio, document); bot tokens are decrypted only on the server.
+- Upload validation: 20 MB maximum and an explicit MIME-type allowlist.
+- Message deduplication index compatible with the webhook upsert conflict target.
 
 ## Not implemented yet
-Rubika adapter, media download/upload and sending, webhook retries, bot deletion/rotation, rate limits, audit log and production deployment verification. Telegram bots only receive updates delivered to them by Telegram; they cannot read arbitrary personal-account conversations. Never log tokens.
+Rubika adapter, inbound media download/preview (incoming file IDs are stored only), webhook retries, bot deletion/rotation, rate limits, audit log and production deployment verification. Telegram bots only receive updates delivered to them by Telegram; they cannot read arbitrary personal-account conversations. Never log tokens.
